@@ -1892,28 +1892,6 @@ class Application(httputil.HTTPServerConnectionDelegate):
 
 
 class _RequestDispatcher(httputil.HTTPMessageDelegate):
-    def __init__(self, application, connection):
-        self.application = application
-        self.connection = connection
-        self.request = None
-        self.chunks = []
-        self.handler_class = None
-        self.handler_kwargs = None
-        self.path_args = []
-        self.path_kwargs = {}
-
-    def headers_received(self, start_line, headers):
-        self.set_request(httputil.HTTPServerRequest(
-            connection=self.connection, start_line=start_line,
-            headers=headers))
-        if self.stream_request_body:
-            self.request.body = Future()
-            return self.execute()
-
-    def set_request(self, request):
-        self.request = request
-        self._find_handler()
-        self.stream_request_body = _has_stream_request_body(self.handler_class)
 
     def _find_handler(self):
         # Identify the handler to use as soon as we have the request.
@@ -1951,12 +1929,15 @@ class _RequestDispatcher(httputil.HTTPMessageDelegate):
         else:
             self.handler_class = ErrorHandler
             self.handler_kwargs = dict(status_code=404)
-
-    def data_received(self, data):
-        if self.stream_request_body:
-            return self.handler.data_received(data)
-        else:
-            self.chunks.append(data)
+    def __init__(self, application, connection):
+        self.application = application
+        self.connection = connection
+        self.request = None
+        self.chunks = []
+        self.handler_class = None
+        self.handler_kwargs = None
+        self.path_args = []
+        self.path_kwargs = {}
 
     def finish(self):
         if self.stream_request_body:
@@ -1966,11 +1947,18 @@ class _RequestDispatcher(httputil.HTTPMessageDelegate):
             self.request._parse_body()
             self.execute()
 
-    def on_connection_close(self):
+    def set_request(self, request):
+        self.request = request
+        self._find_handler()
+        self.stream_request_body = _has_stream_request_body(self.handler_class)
+
+    def headers_received(self, start_line, headers):
+        self.set_request(httputil.HTTPServerRequest(
+            connection=self.connection, start_line=start_line,
+            headers=headers))
         if self.stream_request_body:
-            self.handler.on_connection_close()
-        else:
-            self.chunks = None
+            self.request.body = Future()
+            return self.execute()
 
     def execute(self):
         # If template cache is disabled (usually in the debug mode),
@@ -2002,6 +1990,18 @@ class _RequestDispatcher(httputil.HTTPMessageDelegate):
         # when the handler has prepared to receive the body.  If not,
         # it doesn't matter when execute() finishes (so we return None)
         return self.handler._prepared_future
+
+    def on_connection_close(self):
+        if self.stream_request_body:
+            self.handler.on_connection_close()
+        else:
+            self.chunks = None
+
+    def data_received(self, data):
+        if self.stream_request_body:
+            return self.handler.data_received(data)
+        else:
+            self.chunks.append(data)
 
 
 class HTTPError(Exception):
