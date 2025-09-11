@@ -669,10 +669,6 @@ class RequestHandler(object):
         http://haacked.com/archive/2009/06/25/json-hijacking.aspx/ and
         https://github.com/facebook/tornado/issues/1009
         """
-        if self._finished:
-            raise RuntimeError("Cannot write() after finish().  May be caused "
-                               "by using async operations without the "
-                               "@asynchronous decorator.")
         if not isinstance(chunk, (bytes, unicode_type, dict)):
             raise TypeError(
                 "write() only accepts bytes, unicode, and dict objects")
