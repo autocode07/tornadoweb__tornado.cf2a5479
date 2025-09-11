@@ -823,7 +823,6 @@ class Runner(object):
                     return
                 self.future = None
                 try:
-                    orig_stack_contexts = stack_context._state.contexts
                     exc_info = None
 
                     try:
