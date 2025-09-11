@@ -2607,7 +2607,7 @@ class OutputTransform(object):
         return chunk
 
 
-class GZipContentEncoding(OutputTransform):
+class GZipContentEncoding():
     """Applies the gzip content encoding to the response.
 
     See http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.11
