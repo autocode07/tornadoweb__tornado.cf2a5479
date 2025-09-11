@@ -555,35 +555,22 @@ class Multi(YieldPoint):
     Futures, in which case a parallel dictionary is returned mapping the same
     keys to their results.
     """
+
     def __init__(self, children):
-        self.keys = None
-        if isinstance(children, dict):
-            self.keys = list(children.keys())
-            children = children.values()
-        self.children = []
-        for i in children:
-            if is_future(i):
-                i = YieldFuture(i)
-            self.children.append(i)
-        assert all(isinstance(i, YieldPoint) for i in self.children)
-        self.unfinished_children = set(self.children)
+        """TODO: Implement this function"""
+        pass
 
     def start(self, runner):
-        for i in self.children:
-            i.start(runner)
+        """TODO: Implement this function"""
+        pass
 
     def is_ready(self):
-        finished = list(itertools.takewhile(
-            lambda i: i.is_ready(), self.unfinished_children))
-        self.unfinished_children.difference_update(finished)
-        return not self.unfinished_children
+        """TODO: Implement this function"""
+        pass
 
     def get_result(self):
-        result = (i.get_result() for i in self.children)
-        if self.keys is not None:
-            return dict(zip(self.keys, result))
-        else:
-            return list(result)
+        """TODO: Implement this function"""
+        pass
 
 
 def multi_future(children):

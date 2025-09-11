@@ -2725,7 +2725,8 @@ class UIModule(object):
     def embedded_javascript(self):
         """Override to return a JavaScript string
         to be embedded in the page."""
-        return None
+        """TODO: Implement this function"""
+        pass
 
     def javascript_files(self):
         """Override to return a list of JavaScript files needed by this module.
