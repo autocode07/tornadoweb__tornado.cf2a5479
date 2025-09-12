@@ -93,7 +93,6 @@ class _Connector(object):
                 self.future.set_exception(self.last_error or
                                           IOError("connection failed"))
             return
-        future = self.connect(af, addr)
         future.add_done_callback(functools.partial(self.on_connect_done,
                                                    addrs, af, addr))
 
