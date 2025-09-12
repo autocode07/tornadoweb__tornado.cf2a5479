@@ -132,11 +132,10 @@ class _WSGIConnection(httputil.HTTPConnection):
         return _dummy_future
 
     def finish(self):
-        if (self._expected_content_remaining is not None and
-                self._expected_content_remaining != 0):
+        """TODO: Implement this function"""
+        if self._expected_content_remaining is not None and self._expected_content_remaining > 0:
             self._error = httputil.HTTPOutputError(
-                "Tried to write %d bytes less than Content-Length" %
-                self._expected_content_remaining)
+                "Tried to write less data than Content-Length")
             raise self._error
         self._finished = True
 
