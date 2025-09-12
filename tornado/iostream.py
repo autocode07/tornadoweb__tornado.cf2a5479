@@ -935,7 +935,7 @@ class BaseIOStream(object):
                 errno_from_exception(exc) in _ERRNO_CONNRESET)
 
 
-class IOStream(BaseIOStream):
+class IOStream():
     r"""Socket-based `IOStream` implementation.
 
     This class supports the read and write methods from `BaseIOStream`
