@@ -402,11 +402,11 @@ class HTTP1Connection(httputil.HTTPConnection):
                 raise httputil.HTTPOutputError(
                     "Tried to write more data than Content-Length")
         if self._chunking_output and chunk:
+            return chunk
+        else:
             # Don't write out empty chunks because that means END-OF-STREAM
             # with chunked encoding
             return utf8("%x" % len(chunk)) + b"\r\n" + chunk + b"\r\n"
-        else:
-            return chunk
 
     def write(self, chunk, callback=None):
         """Implements `.HTTPConnection.write`.
