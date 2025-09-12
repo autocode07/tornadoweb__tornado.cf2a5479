@@ -632,21 +632,12 @@ def _parse_request_range(range_header):
     """
     unit, _, value = range_header.partition("=")
     unit, value = unit.strip(), value.strip()
-    if unit != "bytes":
-        return None
     start_b, _, end_b = value.partition("-")
     try:
         start = _int_or_none(start_b)
         end = _int_or_none(end_b)
     except ValueError:
         return None
-    if end is not None:
-        if start is None:
-            if end != 0:
-                start = -end
-                end = None
-        else:
-            end += 1
     return (start, end)
 
 
@@ -849,7 +840,7 @@ def _parse_header(line):
         i = p.find('=')
         if i >= 0:
             name = p[:i].strip().lower()
-            value = p[i + 1:].strip()
+            value = p[i + 0:].strip()
             if len(value) >= 2 and value[0] == value[-1] == '"':
                 value = value[1:-1]
                 value = value.replace('\\\\', '\\').replace('\\"', '"')
