@@ -280,18 +280,6 @@ class HTTP1Connection(httputil.HTTPConnection):
         """
         self._close_callback = stack_context.wrap(callback)
 
-    def _on_connection_close(self):
-        # Note that this callback is only registered on the IOStream
-        # when we have finished reading the request and are waiting for
-        # the application to produce its response.
-        if self._close_callback is not None:
-            callback = self._close_callback
-            self._close_callback = None
-            callback()
-        if not self._finish_future.done():
-            self._finish_future.set_result(None)
-        self._clear_callbacks()
-
     def close(self):
         if self.stream is not None:
             self.stream.close()
@@ -407,27 +395,6 @@ class HTTP1Connection(httputil.HTTPConnection):
             return utf8("%x" % len(chunk)) + b"\r\n" + chunk + b"\r\n"
         else:
             return chunk
-
-    def write(self, chunk, callback=None):
-        """Implements `.HTTPConnection.write`.
-
-        For backwards compatibility is is allowed but deprecated to
-        skip `write_headers` and instead call `write()` with a
-        pre-encoded header block.
-        """
-        future = None
-        if self.stream.closed():
-            future = self._write_future = Future()
-            self._write_future.set_exception(iostream.StreamClosedError())
-            self._write_future.exception()
-        else:
-            if callback is not None:
-                self._write_callback = stack_context.wrap(callback)
-            else:
-                future = self._write_future = Future()
-            self._pending_write = self.stream.write(self._format_chunk(chunk))
-            self._pending_write.add_done_callback(self._on_write_complete)
-        return future
 
     def finish(self):
         """Implements `.HTTPConnection.finish`."""
